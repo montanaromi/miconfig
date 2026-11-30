@@ -58,21 +58,34 @@ Config management is handled through git submodules (neovim, Claude Code) and a 
 
 ### Installation
 
-**Fresh machine:**
+**Fresh machine (one command):**
 
 ```bash
-git clone https://github.com/montanaromi/miconfig.git ~/Lab/Utils/miconfig
-cd ~/Lab/Utils/miconfig
-make setup
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/montanaromi/miconfig/master/bootstrap.sh)"
 ```
 
-**Existing machine (configs only):**
+`bootstrap.sh` does everything in order:
 
-```bash
-git clone https://github.com/montanaromi/miconfig.git ~/Lab/Utils/miconfig
-cd ~/Lab/Utils/miconfig
-make install
-```
+1. Installs git (Xcode Command Line Tools on macOS, apt on Ubuntu).
+2. Clones the repo to `~/Lab/Utils/miconfig`.
+3. Fetches the submodules over HTTPS, so no SSH key is needed yet.
+4. Runs `setup.sh` (it asks for your sudo password).
+5. Installs Claude Code if it's missing.
+6. Runs `install.py` to link the configs.
+7. Offers `gh auth login` to put your new SSH key on GitHub.
+
+Re-running it is safe, and finished steps are skipped. Environment variables:
+
+| Variable | Effect |
+|----------|--------|
+| `MICONFIG_DIR` | Clone location (default `~/Lab/Utils/miconfig`) |
+| `MICONFIG_EXTRAS=all` or `a,c,f` | Pre-answer the optional-extras prompt |
+| `MICONFIG_SKIP_SETUP=1` | Configs only; skip package provisioning |
+| `MICONFIG_SKIP_CLAUDE=1` / `MICONFIG_SKIP_GITHUB=1` | Skip the Claude Code install / the GitHub sign-in |
+
+Example of an unattended full install: `MICONFIG_EXTRAS=all /bin/bash -c "$(curl -fsSL …/bootstrap.sh)"`.
+
+**Already cloned:** `make bootstrap`. That runs the same script, or use `make setup` / `make install` separately.
 
 ## Usage
 
@@ -153,6 +166,7 @@ archie-sync qa --json        # machine-readable summary
 
 ```
 miconfig/
+  bootstrap.sh          one-command install: clone, submodules, setup, Claude Code, install
   setup.sh              cross-platform machine provisioner (phases 1-6)
   guest.sh              guest account creator (agent-<name>)
   install.py            config symlinker + git alias setup

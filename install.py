@@ -117,11 +117,17 @@ def setup_git() -> None:
     current_name = _git_global("user.name")
     current_email = _git_global("user.email")
 
-    prompt_name = f"  GitHub username [{current_name}]: " if current_name else "  GitHub username: "
-    name = input(prompt_name).strip() or current_name
+    def ask(prompt: str, current: str) -> str:
+        # No terminal (CI, piped bootstrap): keep what is configured instead of crashing.
+        if not sys.stdin.isatty():
+            return current
+        try:
+            return input(prompt).strip() or current
+        except EOFError:
+            return current
 
-    prompt_email = f"  GitHub email [{current_email}]: " if current_email else "  GitHub email: "
-    email = input(prompt_email).strip() or current_email
+    name = ask(f"  GitHub username [{current_name}]: " if current_name else "  GitHub username: ", current_name)
+    email = ask(f"  GitHub email [{current_email}]: " if current_email else "  GitHub email: ", current_email)
 
     if name:
         subprocess.run(["git", "config", "--global", "user.name", name], check=True)
