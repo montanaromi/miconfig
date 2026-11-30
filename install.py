@@ -151,22 +151,30 @@ def init_submodules() -> None:
     if not gitmodules.exists():
         return
     print("\n=== submodules ===", flush=True)
+    # The repos are public: fetch over HTTPS so a machine with no SSH key on GitHub
+    # still works. Stored remotes keep the SSH URLs from .gitmodules for pushing.
+    paths = ["claude-config"] if os.environ.get("MICONFIG_SKIP_NVIM") == "1" else []
     result = subprocess.run(
-        ["git", "submodule", "update", "--init", "--recursive"],
+        ["git", "-c", "url.https://github.com/.insteadOf=git@github.com:",
+         "submodule", "update", "--init", "--recursive", "--", *paths],
         cwd=str(HERE),
     )
     if result.returncode != 0:
         print("  warning: submodule init failed", flush=True)
 
 
+SKIP_NVIM = os.environ.get("MICONFIG_SKIP_NVIM") == "1"
+
+
 def main() -> None:
     setup_git()
     init_submodules()
 
-    installers = [
-        HERE / "nvim" / "install.py",
-        HERE / "claude-config" / "install.py",
-    ]
+    installers = [HERE / "claude-config" / "install.py"]
+    if SKIP_NVIM:
+        print("\n  skip  nvim/install.py (MICONFIG_SKIP_NVIM=1)", flush=True)
+    else:
+        installers.insert(0, HERE / "nvim" / "install.py")
 
     failed = []
     for installer in installers:

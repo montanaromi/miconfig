@@ -16,6 +16,13 @@ NODE_VERSION="--lts"
 ZSH_THEME="xiong-chiamiov-plus"
 GIT_EMAIL="michael@blitzy.com"
 
+# Neovim is optional: MICONFIG_SKIP_NVIM=1 leaves out the package (and install.py the config).
+if [[ "${MICONFIG_SKIP_NVIM:-0}" == "1" ]]; then
+  NVIM_PKG=""; NVIM_BREW=""
+else
+  NVIM_PKG="neovim"; NVIM_BREW='brew "neovim"'
+fi
+
 # ─── Helpers ──────────────────────────────────────────────────────────
 OS="$(uname -s)"
 ARCH="$(uname -m)"
@@ -204,7 +211,7 @@ brew "git-lfs"
 brew "curl"
 brew "wget"
 brew "zsh"
-brew "neovim"
+$NVIM_BREW
 brew "tmux"
 brew "htop"
 brew "bat"
@@ -236,7 +243,7 @@ brew "openjdk@21"
 brew "powershell"
 BREWEOF
     brew_missing=()
-    for pkg in git git-lfs curl wget zsh neovim tmux htop bat ripgrep fzf tree jq yq cloc ranger pspg colordiff duti gh helm k3d kubectl bore-cli ffmpeg llama.cpp mdcat pandoc postgresql@14 railway redis flyctl dotnet@8 openjdk@21 powershell; do
+    for pkg in git git-lfs curl wget zsh $NVIM_PKG tmux htop bat ripgrep fzf tree jq yq cloc ranger pspg colordiff duti gh helm k3d kubectl bore-cli ffmpeg llama.cpp mdcat pandoc postgresql@14 railway redis flyctl dotnet@8 openjdk@21 powershell; do
       brew list "$pkg" &>/dev/null || brew_missing+=("$pkg")
     done
     if [[ ${#brew_missing[@]} -gt 0 ]]; then
@@ -248,7 +255,7 @@ BREWEOF
   elif [[ "$OS" == "Linux" ]]; then
     sudo apt-get update -qq
     sudo apt-get install -y -qq \
-      build-essential git curl wget zsh neovim tmux htop bat ripgrep fzf tree jq \
+      build-essential git curl wget zsh $NVIM_PKG tmux htop bat ripgrep fzf tree jq \
       cloc ranger pspg colordiff openssh-server ufw unattended-upgrades \
       python3-pip python3-venv software-properties-common \
       libssl-dev zlib1g-dev libbz2-dev libreadline-dev libsqlite3-dev \
@@ -471,7 +478,7 @@ export NVM_DIR="$HOME/.nvm"
 for f in ~/.shell-config.d/*.sh; do [ -r "$f" ] && source "$f"; done
 
 # aliases
-alias vim="nvim"
+command -v nvim >/dev/null 2>&1 && alias vim="nvim"
 alias ec="vim ~/.zshrc"
 alias sc="source ~/.zshrc"
 alias blitz="cd $HOME/Lab/Work"

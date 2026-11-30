@@ -81,6 +81,7 @@ Re-running it is safe, and finished steps are skipped. Environment variables:
 | `MICONFIG_DIR` | Clone location (default `~/Lab/Utils/miconfig`) |
 | `MICONFIG_EXTRAS=all` or `a,c,f` | Pre-answer the optional-extras prompt |
 | `MICONFIG_SKIP_SETUP=1` | Configs only; skip package provisioning |
+| `MICONFIG_SKIP_NVIM=1` | No Neovim: skips the package, the `nvim/` submodule and the `~/.config/nvim` link (also works with `make setup` / `make install`) |
 | `MICONFIG_SKIP_CLAUDE=1` / `MICONFIG_SKIP_GITHUB=1` | Skip the Claude Code install / the GitHub sign-in |
 
 Example of an unattended full install: `MICONFIG_EXTRAS=all /bin/bash -c "$(curl -fsSL …/bootstrap.sh)"`.

@@ -11,6 +11,7 @@
 #   MICONFIG_BRANCH=master              branch to clone
 #   MICONFIG_EXTRAS=all|a,c,f           pre-answer setup.sh's optional-extras prompt
 #   MICONFIG_SKIP_SETUP=1               configs only (skip package provisioning)
+#   MICONFIG_SKIP_NVIM=1                no neovim package, mivim submodule or ~/.config/nvim link
 #   MICONFIG_SKIP_CLAUDE=1              don't install Claude Code
 #   MICONFIG_SKIP_GITHUB=1              don't offer `gh auth login`
 set -euo pipefail
@@ -62,9 +63,16 @@ cd "$DIR"
 # ─── 3. submodules ───────────────────────────────────────────────────
 # .gitmodules uses SSH URLs, but a new machine has no key on GitHub yet. Fetch over
 # HTTPS for this one command; the stored remotes stay SSH for later pushes.
-say "Fetching submodules (nvim, claude-config)"
+if [ "${MICONFIG_SKIP_NVIM:-0}" = "1" ]; then
+  SUBMODULES="claude-config"
+else
+  SUBMODULES="nvim claude-config"
+fi
+export MICONFIG_SKIP_NVIM="${MICONFIG_SKIP_NVIM:-0}"   # setup.sh and install.py read it too
+say "Fetching submodules ($SUBMODULES)"
+# shellcheck disable=SC2086
 git -c url."https://github.com/".insteadOf="git@github.com:" \
-  submodule update --init --recursive --quiet
+  submodule update --init --recursive --quiet -- $SUBMODULES
 git submodule status | sed 's/^/  /'
 
 # ─── 4. provision ────────────────────────────────────────────────────
@@ -100,7 +108,7 @@ if [ "${MICONFIG_SKIP_CLAUDE:-0}" != "1" ]; then
 fi
 
 # ─── 6. link configs ─────────────────────────────────────────────────
-say "Linking configs (nvim, Claude skills, git aliases, bin commands)"
+say "Linking configs (Claude skills, git aliases, bin commands$([ "$MICONFIG_SKIP_NVIM" = 1 ] || echo ', nvim'))"
 mkdir -p "$HOME/.claude"
 python3 ./install.py || warn "install.py reported an error; re-run 'make install'"
 
